@@ -1,0 +1,66 @@
+StudyMate AI (React Native) - Proprietary License
+All Rights Reserved
+
+Copyright (c) 2026 Mohsinali Momin (https://github.com/mohsinmomin440)
+
+This is NOT open source software. The source code is public only so that it
+can be viewed.
+
+1. DEFINITIONS
+   "Work" means everything in this repository, in whole or in part: source
+   code, database schema, server functions, AI prompts, documents, UI design,
+   images, icons and compiled apps (including APK files).
+   "Owner" means Mohsinali Momin.
+
+2. WHAT YOU MAY DO
+   You may view the Work on GitHub. Nothing else is allowed without written
+   permission from the Owner given in advance.
+
+3. WHAT YOU MAY NOT DO
+   Without that written permission you may not:
+   a. copy, download, clone, re-upload or mirror the Work;
+   b. modify, customize, translate, rebrand or make anything based on it;
+   c. run, build, install, deploy or host it;
+   d. use any part of it in another project, whether personal, academic,
+      open source or commercial;
+   e. submit it, or a changed version of it, as your own college, school,
+      portfolio, hackathon or client work;
+   f. publish, share, sell, rent, sublicense or give it to others;
+   g. copy its UI design, screens, images or icons;
+   h. decompile or reverse engineer its compiled apps;
+   i. use it to train, fine-tune or test an AI or machine learning model, or
+      include it in a dataset;
+   j. remove or change this license or any copyright notice.
+
+4. GITHUB
+   GitHub's Terms of Service let GitHub users view and fork public
+   repositories through GitHub's own features. This license does not limit
+   those rights and does not add to them. A fork gives no permission to do
+   anything listed in section 3 outside what those terms allow.
+
+5. OTHER LICENSES
+   a. Third-party packages, fonts and icons belong to their owners and stay
+      under their own licenses.
+   b. Some backend files were published earlier in the separate repository
+      https://github.com/mohsinmomin440/studymate-ai under the GNU GPL v3.
+      Copies received from that repository stay under the GPL v3. This
+      license does not take those rights away.
+   c. Rights that the law gives you and that cannot be removed by a license
+      are not affected.
+
+6. NO TRANSFER OF RIGHTS
+   The Owner keeps every right that is not clearly given here. No permission
+   is implied by the Work being public.
+
+7. ENDING AND ENFORCEMENT
+   Any permission ends automatically if you break this license. You must then
+   delete every copy you have. The Owner may send DMCA takedown notices and
+   use any other legal remedy available.
+
+8. NO WARRANTY
+   The Work is provided "as is", without warranty of any kind. As far as the
+   law allows, the Owner is not liable for any claim or damage connected
+   with it.
+
+To ask for permission, contact the Owner through
+https://github.com/mohsinmomin440
