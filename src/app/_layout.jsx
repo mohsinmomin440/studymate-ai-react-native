@@ -1,0 +1,92 @@
+import { Overpass_400Regular } from '@expo-google-fonts/overpass/400Regular';
+import { Overpass_600SemiBold } from '@expo-google-fonts/overpass/600SemiBold';
+import { Overpass_800ExtraBold } from '@expo-google-fonts/overpass/800ExtraBold';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { useFonts } from 'expo-font';
+import { Stack, usePathname } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import LockScreen from '@/components/account/LockScreen';
+import Reminders from '@/components/reminders/Reminders';
+import { FocusProvider } from '@/context/focus';
+import { SessionProvider, useSession } from '@/context/session';
+import { SettingsProvider, useSettings, useTheme } from '@/context/settings';
+
+// Keep the splash screen until the fonts, the saved login and the settings are ready.
+SplashScreen.preventAutoHideAsync();
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+
+export default function RootLayout() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SettingsProvider>
+        <SessionProvider>
+          <FocusProvider>
+            <Screens />
+          </FocusProvider>
+        </SessionProvider>
+      </SettingsProvider>
+    </QueryClientProvider>
+  );
+}
+
+function Screens() {
+  const { dark, colors } = useTheme();
+  const [fontsLoaded, fontError] = useFonts({
+    Overpass_400Regular,
+    Overpass_600SemiBold,
+    Overpass_800ExtraBold,
+  });
+  const { session, loading, resetting } = useSession();
+  const { loaded } = useSettings();
+  const path = usePathname();
+  // Home and Login are white on top. All other screens have a black board there.
+  const darkIcons = !dark && ['/', '/home', '/login'].includes(path);
+  const ready = (fontsLoaded || fontError) && !loading && loaded;
+
+  useEffect(() => {
+    if (ready) SplashScreen.hide();
+  }, [ready]);
+
+  if (!ready) return null;
+
+  return (
+    <>
+      <StatusBar style={darkIcons ? 'dark' : 'light'} />
+      <Stack
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.sheet } }}
+      >
+        <Stack.Screen name="index" options={{ animation: 'none' }} />
+
+        {/* Only before login. After login these screens close and Home opens. */}
+        <Stack.Protected
+          guard={!session}
+          redirectTo={resetting ? '(account)/change-password' : '(tabs)'}
+        >
+          <Stack.Screen name="(auth)/login" options={{ animation: 'none' }} />
+          <Stack.Screen name="(auth)/email-code" />
+        </Stack.Protected>
+
+        {/* Only after login. After logout the login screen opens. */}
+        <Stack.Protected guard={!!session} redirectTo="(auth)/login">
+          <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
+          <Stack.Screen name="(account)/edit-profile" />
+          <Stack.Screen name="(account)/change-password" />
+          <Stack.Screen name="(account)/save-account" />
+          <Stack.Screen name="(study)/subject/[id]" />
+          <Stack.Screen name="(study)/note/[id]" />
+          <Stack.Screen name="(study)/edit-note" />
+          <Stack.Screen name="(study)/deck/[id]" />
+          <Stack.Screen name="(study)/focus" />
+          <Stack.Screen name="(study)/exams" />
+          <Stack.Screen name="(study)/planner" />
+          <Stack.Screen name="(study)/stats" />
+        </Stack.Protected>
+      </Stack>
+      {session && <Reminders />}
+      <LockScreen />
+    </>
+  );
+}

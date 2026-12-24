@@ -1,0 +1,38 @@
+import { addDays, daysUntil } from './dates.js';
+
+// Streak and study time. No UI and no database here.
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+const addMinutes = (sessions) => sessions.reduce((sum, item) => sum + item.duration_minutes, 0);
+
+// Days in a row with at least one session. It ends today, or yesterday if today has none yet.
+export function studyStreak(sessions, now = new Date()) {
+  const days = new Set(sessions.map((session) => daysUntil(session.ended_at, now)));
+  let day = days.has(0) ? 0 : -1;
+  let streak = 0;
+  while (days.has(day)) {
+    streak += 1;
+    day -= 1;
+  }
+  return streak;
+}
+
+// Minutes of each of the last 7 days, oldest first. The last one is today.
+export function lastSevenDays(sessions, now = new Date()) {
+  return [-6, -5, -4, -3, -2, -1, 0].map((day) => ({
+    label: day === 0 ? 'Today' : WEEKDAYS[addDays(now, day).getDay()],
+    minutes: addMinutes(sessions.filter((session) => daysUntil(session.ended_at, now) === day)),
+  }));
+}
+
+// Minutes of each subject in the last 7 days, biggest first.
+export function subjectTimes(sessions, subjects, now = new Date()) {
+  const thisWeek = sessions.filter((session) => daysUntil(session.ended_at, now) > -7);
+  const minutesOf = (id) => addMinutes(thisWeek.filter((session) => session.subject_id === id));
+
+  return [...subjects, { id: null, name: 'No subject' }]
+    .map((subject) => ({ ...subject, minutes: minutesOf(subject.id) }))
+    .filter((subject) => subject.minutes > 0)
+    .sort((a, b) => b.minutes - a.minutes);
+}

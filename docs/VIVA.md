@@ -1,0 +1,100 @@
+# Viva Questions
+
+Answers are short so they are easy to say. They describe the planned app; check them again when coding is finished.
+
+## Project
+
+**What is StudyMate AI?**
+A mobile app for college students. It keeps subjects, tasks, notes and exams in one place, and AI helps to understand and revise.
+
+**What problem does it solve?**
+Students use separate apps for notes, to-do, timer and AI. This app joins them, so AI can work on the student's own notes and exams.
+
+**Why the metro map design?**
+It shows progress. A subject is a metro line and each chapter is a station. Finishing a chapter moves the marker one station closer to the exam.
+
+## React Native
+
+**What is React Native?**
+A framework from Meta to build Android and iOS apps with JavaScript. It shows real native UI, not a web page.
+
+**React or React Native?**
+React builds websites with tags like `div`. React Native builds mobile apps with `View` and `Text`.
+
+**What is Expo?**
+A set of tools on top of React Native. It makes running, camera, notifications and APK builds easier.
+
+**What is JSX?**
+A way to write UI inside JavaScript.
+
+**Props or state?**
+Props come from the parent and cannot be changed by the child. State belongs to the component, and changing it updates the screen.
+
+**What do `useState` and `useEffect` do?**
+`useState` stores a value for the screen. `useEffect` runs code after the screen renders, such as starting a timer.
+
+**Why TanStack Query?**
+It handles loading, errors, caching and refresh, so each screen needs less code.
+
+## Database
+
+**Why Supabase and not Firebase?**
+Our data is related: a subject has chapters, notes and tasks. SQL tables with foreign keys fit this well.
+
+**What is RLS?**
+Row Level Security. The database itself allows a student to see only their own rows.
+
+**Is it safe to keep the anon key in the app?**
+Yes, it is made to be public. RLS protects the data. The secret keys stay on the server.
+
+**Primary key and foreign key?**
+A primary key identifies a row. A foreign key points to a row in another table, such as `chapters.subject_id`.
+
+**Is the database normalized?**
+Mostly up to 3NF. `exams.subject_name` is repeated on purpose, so an exam keeps its name after the subject is deleted.
+
+## AI
+
+**Which AI is used?**
+Google Gemini, through its API. We did not train a model.
+
+**Where is the API key?**
+In Supabase secrets on the server. The app calls our Edge Function, and that calls Gemini.
+
+**What is RAG?**
+Retrieval Augmented Generation. We find the parts of the note that match the question, then give only those parts to the AI. This reduces wrong answers.
+
+**What is an embedding?**
+A list of numbers that represents the meaning of text. Similar text gets similar numbers.
+
+**Can AI give wrong answers?**
+Yes. For note questions we give it only the note text, and it says when the note has no answer. The student should still check important facts.
+
+**How do you control cost?**
+Each student gets 60 requests an hour and each guest 10 a day.
+
+## Logic
+
+**What is SM-2?**
+A spaced repetition algorithm. Cards you know come back after longer gaps. Cards you forget come back the next day.
+
+**How is the streak counted?**
+Count the days in a row with at least one study session, ending today or yesterday.
+
+**How does the timer work in the background?**
+We save the end time, not the remaining seconds. When the app returns, it subtracts the current time from the end time.
+
+## Limits and future work
+
+**What are the limits of the app?**
+It needs internet, scanned PDFs are not supported, and AI requests are limited.
+
+**What can be added later?**
+Offline mode, reading scanned pages, group study and an iOS release.
+
+## Before the viva
+
+- [ ] Open the Supabase dashboard and check that the project is not paused
+- [ ] Keep a demo account with ready data
+- [ ] Keep a demo video and screenshots in case the internet fails
+- [ ] Practice one full flow: login, add chapter, summary, flashcards, focus, stats
