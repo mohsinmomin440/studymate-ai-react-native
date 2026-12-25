@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   cornersUntil,
   cornerSteps,
+  darker,
   isLightColor,
   nextStop,
   pointAt,
@@ -29,4 +30,9 @@ test('next stop is the first unfinished chapter', () => {
 test('light line colors', () => {
   assert.equal(isLightColor('#ffbe0b'), true);
   assert.equal(isLightColor('#db1f2e'), false);
+});
+
+test('darker color', () => {
+  assert.equal(darker('#ff8000', 0.5), '#804000');
+  assert.equal(darker('#db1f2e', 0), '#db1f2e');
 });

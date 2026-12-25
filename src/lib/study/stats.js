@@ -36,3 +36,40 @@ export function subjectTimes(sessions, subjects, now = new Date()) {
     .filter((subject) => subject.minutes > 0)
     .sort((a, b) => b.minutes - a.minutes);
 }
+
+// Study time of each day for the heatmap: a list of weeks, oldest first, from Monday to Sunday.
+// A day is { date, minutes }, or null when it is still to come.
+export function studyWeeks(sessions, count, now = new Date()) {
+  const minutesOf = {};
+  for (const session of sessions) {
+    const day = daysUntil(session.ended_at, now);
+    minutesOf[day] = (minutesOf[day] ?? 0) + session.duration_minutes;
+  }
+
+  const monday = -((now.getDay() + 6) % 7); // days from today back to Monday
+  return Array.from({ length: count }, (_, week) =>
+    Array.from({ length: 7 }, (_, weekday) => {
+      const day = monday - (count - 1 - week) * 7 + weekday;
+      return day > 0 ? null : { date: addDays(now, day), minutes: minutesOf[day] ?? 0 };
+    })
+  );
+}
+
+// Color step of a day in the heatmap, from 0 (nothing) to 4 (2 hours or more).
+export function heatLevel(minutes) {
+  if (minutes === 0) return 0;
+  if (minutes < 30) return 1;
+  if (minutes < 60) return 2;
+  if (minutes < 120) return 3;
+  return 4;
+}
+
+// The weekday with the most study time, like "Wednesday". weeks comes from studyWeeks().
+export function bestWeekday(weeks) {
+  const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const totals = names.map((_, index) =>
+    weeks.reduce((sum, week) => sum + (week[index]?.minutes ?? 0), 0)
+  );
+  const most = Math.max(...totals);
+  return most > 0 ? names[totals.indexOf(most)] : null;
+}

@@ -3,11 +3,11 @@ import { supabase } from '@/lib/supabase';
 import { makeCards } from '@/api/ai';
 import { getUserId } from '@/api/auth';
 
-// All decks, newest first. Each card has only its date, to count the due cards.
+// All decks, newest first. Each card has only what the due count and the readiness score need.
 export async function getDecks() {
   const { data, error } = await supabase
     .from('flashcard_decks')
-    .select('id, title, subject_id, flashcards(next_review_at)')
+    .select('id, title, subject_id, flashcards(next_review_at, interval_days)')
     .is('deleted_at', null)
     .is('flashcards.deleted_at', null)
     .order('created_at', { ascending: false });

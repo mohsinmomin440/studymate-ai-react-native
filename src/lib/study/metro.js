@@ -38,3 +38,10 @@ export function isLightColor(hex) {
   const [red, green, blue] = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
   return red * 0.299 + green * 0.587 + blue * 0.114 > 140;
 }
+
+// A darker copy of a color, for the end of a gradient. amount 0.3 is 30% darker.
+export function darker(hex, amount = 0.3) {
+  const part = (start) =>
+    Math.round(parseInt(hex.slice(start, start + 2), 16) * (1 - amount)).toString(16).padStart(2, '0');
+  return `#${part(1)}${part(3)}${part(5)}`;
+}
