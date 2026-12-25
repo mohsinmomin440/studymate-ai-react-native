@@ -1,36 +1,65 @@
-import { Pressable, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { makeStyles, useTheme } from '@/context/settings';
+import { touch } from '@/lib/haptics';
 import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
 import { fonts, radius, space, tabBarHeight } from '@/lib/theme';
 
-// The floating bar at the bottom. The open tab is red and shows its name.
+const PADDING = 6;
+
+// The floating bar at the bottom. A red gradient slides to the open tab.
 // tabs is a list of { name, title, icon }. The other props come from Expo Router.
 export default function TabBar({ tabs, state, insets, navigateToTab }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const keyboardOpen = useKeyboardOpen();
+  const [barWidth, setBarWidth] = useState(0);
+  const tabWidth = Math.max(0, barWidth - 2 * PADDING - 2) / state.routes.length; // 2 for the border
+
+  const place = useSharedValue(state.index);
+  useEffect(() => {
+    place.value = withSpring(state.index, { duration: 450, dampingRatio: 0.8 });
+  }, [state.index, place]);
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: place.value * tabWidth }] }));
+
   if (keyboardOpen) return null;
 
   return (
-    <View style={[styles.bar, { bottom: insets.bottom + space.md }]} accessibilityRole="tablist">
+    <View
+      style={[styles.bar, { bottom: insets.bottom + space.md }]}
+      onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
+      accessibilityRole="tablist"
+    >
+      <Animated.View style={[styles.pill, { width: tabWidth }, slide]}>
+        <LinearGradient
+          colors={colors.signalGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </Animated.View>
       {state.routes.map((route, index) => {
         const { title, icon: Icon } = tabs.find((tab) => tab.name === route.name);
         const open = state.index === index;
+        const color = open ? colors.onSignal : colors.muted;
         return (
           <Pressable
             key={route.key}
-            onPress={() => navigateToTab(route.key)}
-            style={[styles.tab, open && styles.open]}
+            onPress={() => {
+              touch();
+              navigateToTab(route.key);
+            }}
+            style={styles.tab}
             accessibilityRole="tab"
             accessibilityLabel={title}
             aria-selected={open}
           >
-            <Icon size={23} color={open ? colors.onSignal : colors.muted} />
-            {open && (
-              <Text style={styles.title} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-                {title}
-              </Text>
-            )}
+            <Icon size={22} color={color} />
+            <Text style={[styles.title, { color }]} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+              {title}
+            </Text>
           </Pressable>
         );
       })}
@@ -41,29 +70,25 @@ export default function TabBar({ tabs, state, insets, navigateToTab }) {
 const useStyles = makeStyles(({ colors }) => ({
   bar: {
     position: 'absolute',
-    alignSelf: 'center',
-    left: space.side,
-    right: space.side,
+    left: space.lg,
+    right: space.lg,
     height: tabBarHeight,
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: space.sm,
+    padding: PADDING,
     borderRadius: radius.tab,
     borderWidth: 1,
-    borderColor: colors.tabBorder,
+    borderColor: colors.border,
     backgroundColor: colors.tabBar,
     boxShadow: '0 8px 24px rgba(17, 21, 28, 0.28)',
   },
-  tab: {
-    minWidth: 48,
-    height: 46,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
-    borderRadius: 15,
+  pill: {
+    position: 'absolute',
+    left: PADDING,
+    top: PADDING,
+    bottom: PADDING,
+    borderRadius: 18,
+    overflow: 'hidden',
   },
-  open: { backgroundColor: colors.signal, paddingHorizontal: space.lg },
-  title: { fontFamily: fonts.bold, fontSize: 15, lineHeight: 21, color: colors.onSignal },
+  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  title: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16 },
 }));

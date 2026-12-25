@@ -2,7 +2,7 @@ import { Pressable } from 'react-native';
 import { makeStyles, useTheme } from '@/context/settings';
 import { radius } from '@/lib/theme';
 
-// Square icon button on a black board. light: a white one, for a colored header.
+// Square icon button on a dark board. light: a white one, for a colored header.
 export default function BoardButton({
   icon: Icon,
   label,
@@ -35,7 +35,7 @@ export default function BoardButton({
 const useStyles = makeStyles(({ colors }) => ({
   button: {
     borderRadius: radius.button,
-    backgroundColor: colors.boardSoft,
+    backgroundColor: colors.onBoard,
     alignItems: 'center',
     justifyContent: 'center',
   },

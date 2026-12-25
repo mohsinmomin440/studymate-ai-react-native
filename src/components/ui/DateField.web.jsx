@@ -14,7 +14,7 @@ export default function DateField({ label, value, onChange, error }) {
         aria-label={label}
         value={value ? toInputText(value) : ''}
         onChange={(event) => onChange(event.target.value ? new Date(event.target.value) : null)}
-        style={{ ...inputStyle, backgroundColor: colors.soft, color: colors.ink }}
+        style={{ ...inputStyle, backgroundColor: colors.card, color: colors.ink }}
       />
       {error ? <Text style={styles.error}>{error}</Text> : null}
     </View>

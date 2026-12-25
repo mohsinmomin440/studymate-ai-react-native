@@ -49,9 +49,11 @@ const useStyles = makeStyles(({ colors, text }) => ({
     justifyContent: 'center',
     paddingHorizontal: space.lg,
     borderRadius: radius.button,
-    backgroundColor: colors.soft,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
   },
-  selected: { backgroundColor: colors.sign },
+  selected: { backgroundColor: colors.sign, borderColor: colors.sign },
   selectedText: { color: colors.white },
   error: { ...text.small, color: colors.danger },
 }));

@@ -1,11 +1,11 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '@/context/settings';
-import { radius, space } from '@/lib/theme';
+import { radius, shadow, space } from '@/lib/theme';
 
-// A soft colored box. It can be tapped only when onPress is given.
+// A white box with a soft shadow, or a box in another color. It can be tapped only when onPress is given.
 export default function Card({ children, onPress, color, style, label }) {
   const { colors } = useTheme();
-  const look = [styles.card, { backgroundColor: color ?? colors.soft }, style];
+  const look = [styles.card, { backgroundColor: color ?? colors.card }, style];
 
   if (!onPress) return <View style={look}>{children}</View>;
 
@@ -22,6 +22,6 @@ export default function Card({ children, onPress, color, style, label }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.card, padding: space.lg },
-  pressed: { opacity: 0.8 },
+  card: { borderRadius: radius.card, padding: space.lg, boxShadow: shadow },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
 });

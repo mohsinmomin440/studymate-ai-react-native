@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Text, View } from 'react-native';
 import { makeStyles, useTheme } from '@/context/settings';
 import { radius, space } from '@/lib/theme';
@@ -9,9 +10,14 @@ export default function EmptyState({ icon: Icon, title, message, buttonTitle, on
   const styles = useStyles();
   return (
     <View style={styles.box}>
-      <View style={styles.icon}>
-        <Icon size={32} color={colors.accent} />
-      </View>
+      <LinearGradient
+        colors={colors.signalGradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.icon}
+      >
+        <Icon size={34} color={colors.onSignal} />
+      </LinearGradient>
       <Text style={[text.heading, styles.center]}>{title}</Text>
       <Text style={[text.body, styles.message]}>{message}</Text>
       {buttonTitle && <Button title={buttonTitle} onPress={onPress} />}
@@ -20,12 +26,11 @@ export default function EmptyState({ icon: Icon, title, message, buttonTitle, on
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  box: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.md },
+  box: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.md },
   icon: {
     width: 80,
     height: 80,
-    borderRadius: radius.sheet,
-    backgroundColor: colors.highlight,
+    borderRadius: radius.card,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: space.sm,

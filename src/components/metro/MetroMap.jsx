@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useWindowDimensions } from 'react-native';
 import Animated, {
   interpolate,
   useAnimatedProps,
@@ -37,15 +36,13 @@ const short = (words, most) => (words.length > most ? `${words.slice(0, most - 1
 // main: the subject of the next exam, or null. others: the other subjects.
 export default function MetroMap({ main, others }) {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
 
   return (
     <Svg
       width="100%"
-      height={Math.min((width * HEIGHT) / WIDTH, 400)}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       preserveAspectRatio="xMidYMid slice"
-      style={{ backgroundColor: colors.map }}
+      style={{ aspectRatio: WIDTH / HEIGHT, backgroundColor: colors.map }}
       accessibilityRole="image"
       accessibilityLabel={main ? `Metro map of ${main.name}` : 'Metro map'}
     >

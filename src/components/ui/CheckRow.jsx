@@ -2,6 +2,7 @@ import Check from 'lucide-react-native/icons/check';
 import Pencil from 'lucide-react-native/icons/pencil';
 import { Pressable, Text, View } from 'react-native';
 import { makeStyles, useTheme } from '@/context/settings';
+import { success } from '@/lib/haptics';
 import { radius, space } from '@/lib/theme';
 
 // A line with a round tick box. Used for tasks and chapters.
@@ -11,7 +12,10 @@ export default function CheckRow({ title, note, noteColor, done, busy, onToggle,
   return (
     <View style={styles.row}>
       <Pressable
-        onPress={onToggle}
+        onPress={() => {
+          if (!done) success();
+          onToggle();
+        }}
         disabled={busy}
         style={styles.main}
         accessibilityRole="checkbox"

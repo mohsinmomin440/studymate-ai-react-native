@@ -8,7 +8,7 @@ import Animated, {
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '@/context/settings';
 import { fonts } from '@/lib/theme';
 
@@ -50,14 +50,25 @@ export default function Train({ time, moving, width }) {
       </Animated.View>
 
       <Svg width={width} height={HEIGHT * scale} viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
+        <Defs>
+          <LinearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#F0453A" />
+            <Stop offset="1" stopColor="#B80F3A" />
+          </LinearGradient>
+          <LinearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor="#FFF3C4" stopOpacity="0.55" />
+            <Stop offset="1" stopColor="#FFF3C4" stopOpacity="0" />
+          </LinearGradient>
+        </Defs>
+
         {/* Tunnel and rails */}
         <Path d="M24 560V126Q24 12 140 12H250Q366 12 366 126V560Z" fill="#07090D" stroke="#343D4B" strokeWidth="10" />
         <Path d="M126 516L104 560M264 516L286 560" stroke="#5A6270" strokeWidth="7" />
         <Path d="M100 546H290" stroke="#2F3744" strokeWidth="9" />
 
         {/* Body with a shadow on the right */}
-        <Path d="M66 510V152Q66 60 158 60H232Q324 60 324 152V510Q324 532 302 532H88Q66 532 66 510Z" fill="#DB1F2E" />
-        <Path d="M240 60Q324 64 324 152V510Q324 532 302 532H262Q284 290 240 60Z" fill="#B31422" />
+        <Path d="M66 510V152Q66 60 158 60H232Q324 60 324 152V510Q324 532 302 532H88Q66 532 66 510Z" fill="url(#body)" />
+        <Path d="M240 60Q324 64 324 152V510Q324 532 302 532H262Q284 290 240 60Z" fill="#7E0E19" fillOpacity="0.45" />
 
         {/* Board, windows, stripe, lights */}
         <Rect x="86" y="96" width="218" height="92" rx="12" fill="#07090D" />
@@ -65,6 +76,7 @@ export default function Train({ time, moving, width }) {
         <Path d="M90 210H190L120 350H104Q90 350 90 336Z" fill="#CBE6F7" />
         <Rect x="190" y="210" width="10" height="140" fill="#DB1F2E" />
         <Rect x="66" y="382" width="258" height="26" fill="#FFFFFF" />
+        <Path d="M92 460L40 560H160L128 460ZM262 460L230 560H350L298 460Z" fill="url(#beam)" />
         <Circle cx="110" cy="452" r="23" fill="#FFF3C4" />
         <Circle cx="110" cy="452" r="13" fill="#FFFFFF" />
         <Circle cx="280" cy="452" r="23" fill="#FFF3C4" />

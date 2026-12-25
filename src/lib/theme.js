@@ -4,17 +4,24 @@
 const lightColors = {
   // Main button, always with white text
   signal: '#DB1F2E',
-  signalPressed: '#B31422',
   onSignal: '#FFFFFF',
+  signalGradient: ['#E02F26', '#B80F3A'],
 
-  // Black station board: screen headers, Today on Home, and Focus
+  // Station board at night: screen headers, Today on Home, and Focus
   board: '#11151C',
-  boardSoft: '#2A313D', // buttons and lines on the board
+  boardGradient: ['#2A3358', '#141929'],
+  onBoard: 'rgba(255, 255, 255, 0.14)', // buttons on the board
   boardText: '#C5CCD6', // small text on the board
   boardLate: '#FF9C91',
   led: '#FFD34D', // times on the board
-  whitePressed: '#DDE2E9', // a white button on the board while it is pressed
   onWhite: '#11151C', // text on white or on a light line color
+
+  // The city behind the train on Home, Login and the start animation, from top to bottom
+  skyGradient: ['#171B3F', '#54244F', '#C23B3F', '#F28A4B'],
+  cityFar: '#7C2C50',
+  cityNear: '#3A1B40',
+  bridge: '#1A1330',
+  cityLight: '#FFD98A', // windows and lamps
 
   // Metro map
   map: '#EEF1F5',
@@ -22,7 +29,6 @@ const lightColors = {
 
   // Dark filled areas with white text: a selected chip, a tick, the student's chat message
   sign: '#11151C',
-  signPressed: '#2A313D',
   accent: '#11151C', // icons
   link: '#0A5BC4',
   highlight: '#FFF0C2', // soft yellow box for AI and tips
@@ -30,12 +36,15 @@ const lightColors = {
   // Text and surfaces
   ink: '#11151C',
   muted: '#5A6270',
-  sheet: '#FFFFFF',
+  page: '#F1F3F8', // behind the cards
+  card: '#FFFFFF',
+  sheet: '#FFFFFF', // bottom sheets
   soft: '#EEF1F5',
   line: '#A7AFBC',
   track: '#D9DEE6', // empty part of a progress bar
+  heat: ['#E3E7EE', '#F9C9C4', '#EF8A80', '#DB1F2E', '#850F28'], // study time in the heatmap, less to more
   tabBar: '#FFFFFF',
-  tabBorder: '#E1E5EB',
+  border: '#E1E5EB',
   danger: '#B3261E',
   dangerSoft: '#FBE9E7',
   white: '#FFFFFF',
@@ -46,23 +55,30 @@ const lightColors = {
 const darkColors = {
   ...lightColors,
   board: '#0A0D12',
+  boardGradient: ['#2F3A69', '#1C2444'],
+  skyGradient: ['#070A16', '#131A3A', '#3B2350', '#8A3345'],
+  cityFar: '#2C1E45',
+  cityNear: '#17142E',
+  bridge: '#090B16',
   map: '#1D232D',
   water: '#23364C',
 
   sign: '#3F4B5E',
-  signPressed: '#526078',
   accent: '#F2F4F7',
   link: '#8DBBFF',
   highlight: '#40361B',
 
   ink: '#F2F4F7',
   muted: '#A8B1BF',
+  page: '#0F131A',
+  card: '#1B212B',
   sheet: '#151A22',
   soft: '#252C38',
   line: '#5B6677',
   track: '#363F4E',
+  heat: ['#2A313D', '#5A2630', '#93303A', '#DB4A4F', '#FFA59B'],
   tabBar: '#2A313D',
-  tabBorder: '#3A4453',
+  border: '#323B49',
   danger: '#FF9C91',
   dangerSoft: '#46252A',
   backdrop: 'rgba(0, 0, 0, 0.7)',
@@ -91,8 +107,11 @@ export const themes = {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, side: 20 };
 
-export const radius = { sheet: 20, card: 12, input: 10, button: 10, tab: 22, round: 999 };
+export const radius = { header: 28, sheet: 28, card: 20, input: 14, button: 16, tab: 24, round: 999 };
+
+// Soft shadow under a card
+export const shadow = '0 4px 16px rgba(23, 27, 63, 0.10)';
 
 // The tab bar floats over the screens. tabBarSpace is the room a tab screen keeps free for it.
-export const tabBarHeight = 64;
+export const tabBarHeight = 68;
 export const tabBarSpace = tabBarHeight + space.md * 2;
