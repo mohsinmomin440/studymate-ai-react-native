@@ -15,14 +15,17 @@ export const useDecks = () => useQuery({ queryKey: ['decks'], queryFn: getDecks 
 export const useSessions = () => useQuery({ queryKey: ['sessions'], queryFn: getSessions });
 
 // Runs a save or delete, then loads the changed lists again.
+// onDone runs as soon as Supabase confirms. isPending stays true until the lists are new,
+// so a tick does not jump back.
 // keys is a list like ['tasks'] or ['subjects', 'exams'].
 export function useSave(action, keys, onDone) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: action,
-    onSuccess: async (result) => {
-      await Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
-      onDone?.(result);
+    onSuccess: (result, values) => {
+      const refresh = Promise.all(keys.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+      onDone?.(result, values);
+      return refresh;
     },
   });
 }

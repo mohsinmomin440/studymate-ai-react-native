@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
+import { deleteLists, keepLists, openLists } from '@/lib/savedLists';
 import { supabase } from '@/lib/supabase';
 
 const SessionContext = createContext(null);
@@ -15,20 +16,37 @@ export function SessionProvider({ children }) {
   const [loading, setLoading] = useState(true);
   // True after "Forgot password", so the app asks for a new password first.
   const [resetting, setResetting] = useState(false);
-  const userId = useRef(null);
 
   useEffect(() => {
+    let userId = null;
+    let stopKeeping = () => {};
+
+    async function changeUser(newId) {
+      stopKeeping();
+      stopKeeping = () => {};
+      queryClient.clear(); // never show one student's data to another
+      if (userId) await deleteLists(userId);
+      userId = newId;
+      if (!newId) return;
+      await openLists(queryClient, newId);
+      stopKeeping = keepLists(queryClient, newId);
+    }
+
     // Runs once at start with the saved login, then on every login and logout.
+    // One change at a time, so the lists of two students never mix.
+    let queue = Promise.resolve();
     const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
-      const newId = newSession?.user.id ?? null;
-      if (newId !== userId.current) {
-        queryClient.clear(); // never show one student's data to another
-        userId.current = newId;
-      }
-      setSession(newSession);
-      setLoading(false);
+      queue = queue.then(async () => {
+        const newId = newSession?.user.id ?? null;
+        if (newId !== userId) await changeUser(newId);
+        setSession(newSession);
+        setLoading(false);
+      });
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      data.subscription.unsubscribe();
+      stopKeeping();
+    };
   }, [queryClient]);
 
   const value = {

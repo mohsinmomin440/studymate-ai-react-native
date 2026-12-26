@@ -46,3 +46,8 @@ yarn-error.*
 
 # Supabase CLI link data
 supabase/.temp/
+
+# built APK files
+/release/
+*.apk
+*.aab
