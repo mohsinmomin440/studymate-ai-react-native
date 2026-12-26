@@ -1,8 +1,8 @@
 # Project Status
 
-**Last update:** 24 December 2026
+**Last update:** 25 December 2026
 **Now:** The code of Steps 1 to 6 is built, waiting for the student to check it on a phone.
-**Next:** Install the APK with version code 3 (Metro Map design), then finish the phone check (notes, flashcards, planner, focus, stats, logins, fingerprint)
+**Next:** Build and install the APK with version code 4 (Metro Express design), then finish the phone check (notes, flashcards, planner, focus, stats, logins, fingerprint)
 
 This file shows where the project is right now. The detailed checklist is in [TASKS.md](TASKS.md).
 
@@ -17,6 +17,7 @@ This file shows where the project is right now. The detailed checklist is in [TA
 | 4 | Notes and flashcards | 🔄 Built, phone check pending |
 | 5 | AI Guide, planner, focus, stats | 🔄 Built, phone check pending |
 | 6 | Google/GitHub login, reminders, fingerprint, dark mode | 🔄 Built, phone check pending |
+| 6b | Metro Express redesign, readiness score, heatmap | 🔄 Built, phone check pending |
 | 7 | Testing, APK, report, viva | ⬜ Not started |
 
 Status: ⬜ Not started, 🔄 In progress, ✅ Done, ⛔ Blocked
@@ -29,13 +30,13 @@ Status: ⬜ Not started, 🔄 In progress, ✅ Done, ⛔ Blocked
 
 - **App:** Expo SDK 58 project with 5 tabs, login, guest login, email code, forgot password, profile and photo upload
 - **Study data:** subjects, chapters, tasks (with repeat) and exams
-- **UI:** Metro Map design with floating bottom navigation, light and dark
-- **Home:** the metro map shows the chapters of the next exam's subject. There is no sample data in the app
+- **UI:** Metro Express design with start animation and gradients, light and dark
+- **Home:** the train shows the chapters of the next exam's subject, with a readiness score and the best next step. There is no sample data in the app
 - **Notes:** text notes, PDF upload, AI summary, key points, questions on a note
 - **Flashcards:** made by AI from a note or topic, or by hand. Review with SM-2
 - **Guide:** chat, follow-up chips and old chats
 - **Focus:** 25 minute timer and 5 minute break. It stays right when the app is closed
-- **Stats:** streak, daily goal, last 7 days, time for each subject
+- **Stats:** streak, daily goal, 12-week heatmap, last 7 days, time for each subject
 - **Planner:** AI plan for today or 7 days, with ticks
 - **Login extras:** Google, GitHub, and a guest can save the account without losing data
 - **Reminders:** tasks, exams and the end of the focus timer
@@ -45,7 +46,7 @@ Status: ⬜ Not started, 🔄 In progress, ✅ Done, ⛔ Blocked
 
 ## Remaining
 
-- **Phone check:** version code 2 is installed on a Moto G85 from Expo (account `mohsin4400`, `preview` profile). It still has the old Summit Story design. Version code 3 with the Metro Map design is built but not installed yet. The check is partly done, see `docs/TESTING.md`. The test data (subject "Test DBMS", exam "Test final", 2 tasks) is still in the guest account
+- **Phone check:** version code 2 is installed on a Moto G85 from Expo (account `mohsin4400`, `preview` profile). It still has the old Summit Story design. Version code 3 (Metro Map) was built but is now old. Version code 4 (Metro Express) is not built yet. The check is partly done, see `docs/TESTING.md`. The test data (subject "Test DBMS", exam "Test final", 2 tasks) is still in the guest account
 
 ## Waiting for student's approval
 
@@ -71,6 +72,7 @@ These change the live Supabase project, which the Flutter app also uses.
 | 24 Dec 2026 | Code moved to `src/`, with a folder for each feature | 47 components in one folder were hard to read |
 | 24 Dec 2026 | UI style changed to Metro Map with floating bottom navigation | Student's choice. It replaces Summit Story |
 | 24 Dec 2026 | Public GitHub repository with an "All Rights Reserved" license, not an open source one | The student wants people to see the code but not copy or change it |
+| 25 Dec 2026 | UI style changed to Metro Express | Student's choice: keep the train idea, with a better layout, gradients and a start animation |
 
 ## Problems
 
@@ -105,3 +107,5 @@ When something is blocked, write what happened, when, and how it was solved.
 | 24 Dec 2026 | Whole UI changed to the Metro Map design: map on Home and Login, chapters as stations, train timer, floating bottom navigation, Overpass font, new app icon. Database, AI and login code did not change. 23 unit tests, lint, Expo Doctor and Android export pass. The main screens were checked in a browser with a fake backend, in light, dark and on a small screen. The new design is not tested on a phone yet |
 | 24 Dec 2026 | APK with the Metro Map design built on Expo (version code 3) in about 10 minutes. The folder is not a git repository, so the build needs `EAS_NO_VCS=1`. Not tested on a phone yet |
 | 24 Dec 2026 | Project put in git and pushed to the public repository `mohsinmomin440/studymate-ai-react-native` with an "All Rights Reserved" license, at the student's choice. `.env` and APK files are not in git. 23 unit tests and lint pass |
+| 25 Dec 2026 | The student asked for a completely new, more advanced design with smart features (readiness score, next step, better stats). Three mockups made: J Forecast, K Memory Map, L OMR Sheet, in `design/v5/`. Waiting for the student to choose one. No app code changed |
+| 25 Dec 2026 | The student did not choose J, K or L and asked to keep the train idea. Metro Express built: start animation, train ride on Home, gradient buttons, sliding tab bar, readiness score, best next step and study heatmap. New packages: `expo-linear-gradient`, `expo-haptics`. The database, AI functions and login code did not change. 28 unit tests, lint, Expo Doctor and Android export pass. Checked in a browser with a fake backend: light, dark, a 320 wide screen and an empty account. `node_modules` was missing from the folder and was installed again. Not tested on a phone yet |

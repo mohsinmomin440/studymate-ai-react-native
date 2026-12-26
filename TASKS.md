@@ -4,7 +4,7 @@ Tick a task only after checking it in the running app. **[Ask first]** means it 
 
 ## Step 0: Planning
 - [x] Choose technology
-- [x] Choose UI style (first Summit Story, now Metro Map)
+- [x] Choose UI style (first Summit Story, then Metro Map, now Metro Express)
 - [x] Write documents
 
 ## Step 1: Foundation
@@ -58,6 +58,13 @@ Tick a task only after checking it in the running app. **[Ask first]** means it 
 - [ ] Fingerprint lock
 - [ ] Dark mode
 - [ ] **Check:** everything works in an APK on a real phone
+
+## Step 6b: Metro Express redesign
+- [x] Gradient buttons, headers, tab bar and start animation
+- [x] Home with the train ride
+- [x] Readiness score and best next step
+- [x] Study heatmap
+- [ ] **Check:** student approves the new design on a phone (motion, vibration, start)
 
 ## Step 7: Submission
 - [ ] All tests in `docs/TESTING.md`

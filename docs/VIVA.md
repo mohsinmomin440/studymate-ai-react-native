@@ -11,7 +11,7 @@ A mobile app for college students. It keeps subjects, tasks, notes and exams in 
 Students use separate apps for notes, to-do, timer and AI. This app joins them, so AI can work on the student's own notes and exams.
 
 **Why the metro map design?**
-It shows progress. A subject is a metro line and each chapter is a station. Finishing a chapter moves the marker one station closer to the exam.
+It shows progress. A subject is a metro line and each chapter is a station. Finishing a chapter moves the train on Home one stop closer to the exam.
 
 ## React Native
 
@@ -77,6 +77,15 @@ Each student gets 60 requests an hour and each guest 10 a day.
 
 **What is SM-2?**
 A spaced repetition algorithm. Cards you know come back after longer gaps. Cards you forget come back the next day.
+
+**How is the readiness score made?**
+It is out of 100. Finished chapters give up to 50 points, remembered flashcards up to 30, and study time in the last 14 days up to 20 (full at 10 hours). It is our own formula and only a guide. The code is in `src/lib/study/readiness.js`.
+
+**How does the app know what the student remembers?**
+It uses a forgetting curve: 0.9 to the power of (days since the review ÷ gap of the card). Right after a review it is 100%, and on the day the card comes back it is 90%. A card that was never reviewed counts as 0%.
+
+**How does it choose the best next step?**
+For each step it divides the points it can add by the minutes it needs. The biggest result is shown on Home.
 
 **How is the streak counted?**
 Count the days in a row with at least one study session, ending today or yesterday.

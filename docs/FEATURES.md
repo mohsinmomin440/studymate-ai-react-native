@@ -29,18 +29,21 @@ flowchart TD
 - Guest. Profile has "Save my account", which adds Google, GitHub or an email and keeps the data. Logging out of a guest account loses its data, so the app warns first
 
 ## 2. Home
-- Metro map: the next exam's subject is the main line and its chapters are the stations. Up to 3 other subjects are shown as side lines
-- "3 stops to DBMS"
-- "Next stop" button for the next unfinished chapter
+- A train on a bridge. It stops at the next unfinished chapter of the next exam's subject
+- "3 stops to DBMS" and the days left
+- **Readiness score:** 0 to 100. Chapters give 50 points, remembered flashcards 30, study time 20. Tap it to see why
+- **Best next step:** due cards, the next chapter or a focus session, whichever adds the most points for each minute
 - Today's tasks
 - Shortcuts: Focus, Exams, Planner, Stats
-- **No exam added:** the map stays and a button says "Add your next exam"
+- **No exam added:** the card says "Add your next exam"
 
 ## 3. Subjects
+- Metro map: the next exam's subject is the main line, with up to 3 other subjects
 - List with color, icon and progress
 - Add, edit and delete
 
 ## 4. Subject detail
+- Readiness score of this subject
 - Chapters: add, tick, delete
 - Notes and flashcard decks of this subject
 
@@ -96,6 +99,7 @@ flowchart TD
 - The end time is saved, so the timer stays correct if the app goes to the background
 
 ## 12. Stats
+- Heatmap of the last 12 weeks and the best weekday. Tap a day to see its time
 - Study time for the last 7 days
 - Streak: days in a row with at least one session
 - Time for each subject

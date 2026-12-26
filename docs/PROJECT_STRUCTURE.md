@@ -14,7 +14,9 @@ studymateai-react-native/
 │   │
 │   ├── components/               UI parts. 1 folder = 1 feature
 │   │   ├── ui/                   Used everywhere: Button, Card, Input, Sheet, Screen...
-│   │   ├── metro/                Metro map and the train of Focus
+│   │   ├── metro/                Start animation, city ride, map, trains
+│   │   ├── readiness/            Readiness score and next step
+│   │   ├── stats/                Study heatmap
 │   │   ├── subjects/             Chapter line, subject form, icon and chooser
 │   │   ├── tasks/                Task row and form
 │   │   ├── exams/                Exam form
@@ -40,7 +42,8 @@ studymateai-react-native/
 │       │   ├── metro.js          Places on the metro line, next stop
 │       │   ├── flashcards.js     SM-2
 │       │   ├── timer.js          Focus timer
-│       │   ├── stats.js          Streak and study time
+│       │   ├── readiness.js      Readiness score, memory, next steps
+│       │   ├── stats.js          Streak, study time, heatmap
 │       │   ├── planner.js        Plan by day
 │       │   ├── notes.js          Note title from a file name
 │       │   └── reminders.js      Which reminders to show and when
@@ -49,6 +52,7 @@ studymateai-react-native/
 │       ├── useKeyboardOpen.js    Is the keyboard open?
 │       ├── theme.js              Light and dark colors, fonts, spacing
 │       ├── reminders.js          Notifications of the phone
+│       ├── haptics.js            Small vibrations
 │       ├── lock.js               Fingerprint or phone PIN
 │       ├── loginUrl.js           Reads the link after Google or GitHub login
 │       ├── subjectLook.js        Subject icons and colors

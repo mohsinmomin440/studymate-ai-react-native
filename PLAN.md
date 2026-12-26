@@ -4,7 +4,7 @@
 **The idea:** preparing for an exam is like a metro ride. A subject is a line, a chapter is a station, and the exam is the last station.
 **Project folder:** `D:\BCA\SEM-6\studymateai-react-native`. The old Flutter app (`studymateai-flutter`) is not changed.
 **Language:** the whole app and all documents are in English.
-**Final UI:** Metro Map. Images: `design\v4\app\home.png`, `subject.png`, `focus.png`
+**Final UI:** Metro Express. Images: `design\v5\app\home.png`, `subject.png`, `focus.png`
 
 ## 1. Technology
 - **Language:** JavaScript. Screens are `.jsx`, logic is `.js`
@@ -35,20 +35,20 @@ studymateai-react-native/
 **Data flow:** Screen → `src/api/` → Supabase → Screen.
 The full file list is in `docs/PROJECT_STRUCTURE.md`.
 
-## 3. UI: Metro Map
-- Metro map on Home and Login, a train on Focus. This is the identity of the app
-- Black station board header with a red stripe on the other screens
+## 3. UI: Metro Express
+- A train in an evening city on Home and Login, a train on Focus, a metro map on Subjects. This is the identity of the app
+- Gradient header with a metro line on the other screens
 - Floating bottom navigation
-- One red main button on each screen
+- One red gradient button on each screen
 - No glass, blur or thick borders
 - Light and dark mode
-- Finishing a chapter moves the marker to the next station
+- Finishing a chapter moves the train to the next station
 
 Colors, font and sizes are in `docs/UI_DESIGN.md`.
 
 ## 4. Screens
 1. **Login:** email and password, email code, Google, GitHub, guest, forgot password
-2. **Home:** metro map for the next exam, stops left, Next stop button, today's tasks, shortcuts
+2. **Home:** train ride to the next exam, readiness score, best next step, today's tasks, shortcuts
 3. **Subjects:** list with color, icon and progress
 4. **Subject detail:** tick chapters, see notes and flashcard decks
 5. **AI Guide:** ask doubts, old chats, "Make it simpler" and "Viva question" chips
@@ -58,7 +58,7 @@ Colors, font and sizes are in `docs/UI_DESIGN.md`.
 9. **Exams:** date, time, place, countdown, reminder
 10. **Planner:** AI makes a timetable from hours and weak subjects
 11. **Focus:** train timer, 25 minutes study and 5 minutes break
-12. **Stats:** 7-day chart, streak, time for each subject
+12. **Stats:** 12-week heatmap, 7-day chart, streak, time for each subject
 13. **Profile:** photo, college details, goal, dark mode, fingerprint lock, logout
 
 **Not included:** quiz, groups, XP and levels, subtasks, offline mode.

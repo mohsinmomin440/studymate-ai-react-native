@@ -21,6 +21,10 @@ npx eas-cli build --platform android --profile preview         # APK, built on E
 
 Google/GitHub login does not work in Expo Go, and reminders must be tested in the APK.
 
+Lint and `npm test` do not cover `supabase/functions/`. Check those files by hand before a deploy.
+
+Before each APK build, raise `android.versionCode` in `app.json`. EAS reads `.easignore` instead of `.gitignore`, so add new ignored files to both. Only `.env` differs: the build needs it.
+
 ## Architecture
 
 Screen (`src/app/`) -> hook in `src/lib/queries.js` or `useQuery` -> function in `src/api/` -> Supabase. There is no other server. More detail is in `docs/ARCHITECTURE.md`, `docs/DATABASE.md` and `docs/AI_FUNCTIONS.md`.
@@ -30,13 +34,14 @@ Screen (`src/app/`) -> hook in `src/lib/queries.js` or `useQuery` -> function in
 - **Lists:** shared lists use the hooks in `src/lib/queries.js` (`useTasks`, `useSubjects`...). Saves and deletes use `useSave(action, keys, onDone)`, which refreshes the listed query keys. Include every list that shows the changed data. Nothing is shown as saved before Supabase confirms.
 - **User change:** `src/context/session.jsx` clears the whole query cache when the user id changes. A guest who saves the account keeps the same id and data.
 - **Errors:** `src/api/` functions throw. `friendlyError` in `src/lib/errors.js` turns error codes into text for the student, so add new codes there. `QueryState` shows loading, error and retry.
-- **Theme:** components get colors from `useTheme()` and styles from `makeStyles()` in `src/context/settings.jsx`. Do not import colors straight from `src/lib/theme.js`, or dark mode breaks.
+- **Theme:** components get colors from `useTheme()` and styles from `makeStyles()` in `src/context/settings.jsx`. Import only `space`, `radius`, `shadow`, `fonts` and the tab bar sizes straight from `src/lib/theme.js`. Colors imported from there break dark mode.
 - **Pure logic:** the files in `src/lib/study/` (one per topic) and `src/lib/loginUrl.js` must not import React Native or Supabase, because `npm test` runs them in plain Node. For the same reason they import each other as `./dates.js`, not with `@/`. Each has its own test file in `tests/`.
+- **Readiness:** the score and the next step on Home come from `src/lib/study/readiness.js`. If its formula changes, also change `docs/FEATURES.md` and `docs/VIVA.md`.
 - **Focus timer:** it lives in `src/context/focus.jsx`, not in the Focus screen. It stores an end time, not a countdown, and keeps unsaved sessions in AsyncStorage until the database accepts them.
 - **Reminders:** they are only on the phone. `src/components/reminders/Reminders.jsx` replaces all of them when tasks or exams change.
 - **Browser versions:** `reminders.web.js` and `DateField.web.jsx` replace the phone versions in a browser. Keep the same exports in both files.
 - **Tabs:** go back to a tab from another screen with `router.dismissTo`. `router.navigate` opened a second copy of all tabs.
-- **AI:** the app calls Edge Functions through `callFunction` in `src/api/ai.js`. Gemini functions start with `requireAuthenticatedAiUser` (login and AI limits), call `generateStructuredJson` and log with `logAiUsage`, all in `supabase/functions/_shared/`. Replies are `{ ok, data }` or `{ error: { code, message } }`. The app shows messages below status 500 to the student.
+- **AI:** the app calls Edge Functions through `callFunction` in `src/api/ai.js`. Gemini functions start with `requireAuthenticatedAiUser` (login and AI limits), call `generateStructuredJson` and log with `logAiUsage`, all in `supabase/functions/_shared/`. The limits count the rows that `logAiUsage` writes, so a function that does not log has no limit. Every function has `verify_jwt: false` in `supabase/config.jsonc`, so its own code must check the login. Replies are `{ ok, data }` or `{ error: { code, message } }`. The app shows messages below status 500 to the student.
 - **Questions on a note:** `summarize-document` also makes the `document_chunks` that questions need. Editing a note's text deletes its chunks.
 
 ## Rules
@@ -60,11 +65,11 @@ Screen (`src/app/`) -> hook in `src/lib/queries.js` or `useQuery` -> function in
 - The live database is shared with the Flutter app. Ask the student before any migration push or function deploy.
 - Use `npx supabase ... --remote` for the live project. Run `db push --remote --dry-run` first.
 - `npx supabase functions deploy` always goes to the live project, also without `--remote`. Give the function name, because without one it deploys all of them.
-- Deploy functions only from this folder. The Flutter folder has an old, slow `_shared/gemini.ts`.
+- Deploy functions only from this folder. The Flutter folder has an old, slow `_shared/gemini.ts`. Do not run `supabase config push` there either: it could remove this app's login redirect URL.
 - Never edit an applied migration. Add a new one.
 - The Gemini key is a Supabase secret. Never put it in the app or in `.env`.
 - `subjects`, `chapters`, `documents`, `document_chunks` and `document_summaries` use `owner_id`. The other tables use `user_id`.
-- Always filter `deleted_at is null` on tables that have it (old soft-deleted rows exist).
+- Always filter `deleted_at is null` on tables that have it (old soft-deleted rows exist). This app itself deletes rows for real.
 
 ## Workflow
 

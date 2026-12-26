@@ -8,7 +8,7 @@ An AI study companion for college students. Subjects, tasks, notes, flashcards, 
 
 | Home | Subject | Focus |
 |---|---|---|
-| ![Home](design/v4/app/home.png) | ![Subject](design/v4/app/subject.png) | ![Focus](design/v4/app/focus.png) |
+| ![Home](design/v5/app/home.png) | ![Subject](design/v5/app/subject.png) | ![Focus](design/v5/app/focus.png) |
 
 These images are from the app in a browser, with sample data.
 
