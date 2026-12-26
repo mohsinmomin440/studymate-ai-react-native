@@ -1,8 +1,9 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import CalendarDays from 'lucide-react-native/icons/calendar-days';
 import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import EmptyState from '@/components/ui/EmptyState';
@@ -12,8 +13,10 @@ import Screen from '@/components/ui/Screen';
 import { useExams, useSubjects } from '@/lib/queries';
 import { dateText, daysUntil } from '@/lib/study/dates';
 import { examCountdown } from '@/lib/study/exams';
+import { darker, isLightColor } from '@/lib/study/metro';
+import { toHex } from '@/lib/subjectLook';
 import { makeStyles, useTheme } from '@/context/settings';
-import { space } from '@/lib/theme';
+import { radius, space } from '@/lib/theme';
 
 export default function Exams() {
   const { text } = useTheme();
@@ -25,6 +28,11 @@ export default function Exams() {
 
   const upcoming = (exams.data ?? []).filter((exam) => daysUntil(exam.exam_at) >= 0);
   const finished = (exams.data ?? []).filter((exam) => daysUntil(exam.exam_at) < 0).reverse();
+
+  const lineColor = (exam) => {
+    const subject = subjects.data?.find((item) => item.id === exam.subject_id);
+    return subject && toHex(subject.color_hex);
+  };
 
   return (
     <Screen title="Exams" back scroll>
@@ -49,7 +57,7 @@ export default function Exams() {
           )}
 
           {upcoming.map((exam) => (
-            <ExamCard key={exam.id} exam={exam} onPress={() => setSheet({ exam })} />
+            <ExamCard key={exam.id} exam={exam} color={lineColor(exam)} onPress={() => setSheet({ exam })} />
           ))}
           {subjects.data?.length > 0 && (
             <Button title="Add exam" icon={Plus} onPress={() => setSheet({})} />
@@ -67,35 +75,48 @@ export default function Exams() {
   );
 }
 
-function ExamCard({ exam, onPress }) {
+// A coming exam is a ticket in its line color. A finished exam is a plain card.
+function ExamCard({ exam, color, onPress }) {
   const { colors, text } = useTheme();
   const styles = useStyles();
   const past = daysUntil(exam.exam_at) < 0;
-  const onBoard = !past && styles.onBoard;
+  const line = color ?? colors.sign;
+  const onLine = !past && { color: isLightColor(line) ? colors.onWhite : colors.white };
 
   return (
-    <Card
-      onPress={onPress}
-      label={`${exam.subject_name}, ${exam.title}`}
-      color={past ? colors.soft : colors.board}
-      style={styles.card}
-    >
+    <Card onPress={onPress} label={`${exam.subject_name}, ${exam.title}`} style={styles.card}>
+      {!past && (
+        <LinearGradient
+          colors={[line, darker(line, isLightColor(line) ? 0.12 : 0.45)]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[StyleSheet.absoluteFill, styles.fill]}
+        />
+      )}
       <View style={styles.words}>
-        <Text style={[text.heading, onBoard]}>{exam.subject_name}</Text>
-        <Text style={[text.body, onBoard]}>{exam.title}</Text>
-        <Text style={[text.small, !past && styles.details]}>
+        <Text style={[text.heading, onLine]}>{exam.subject_name}</Text>
+        <Text style={[text.body, onLine]}>{exam.title}</Text>
+        <Text style={[text.small, onLine]}>
           {[dateText(exam.exam_at), exam.location].filter(Boolean).join('  ·  ')}
         </Text>
       </View>
-      {!past && <Text style={[text.button, styles.countdown]}>{examCountdown(exam.exam_at)}</Text>}
+      {!past && <Text style={styles.countdown}>{examCountdown(exam.exam_at)}</Text>}
     </Card>
   );
 }
 
-const useStyles = makeStyles(({ colors }) => ({
+const useStyles = makeStyles(({ colors, text }) => ({
   card: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  fill: { borderRadius: radius.card },
   words: { flex: 1 },
-  onBoard: { color: colors.white },
-  details: { color: colors.boardText },
-  countdown: { color: colors.led },
+  countdown: {
+    ...text.button,
+    fontSize: 15,
+    overflow: 'hidden',
+    borderRadius: radius.round,
+    backgroundColor: colors.white,
+    color: colors.onWhite,
+    paddingHorizontal: space.md,
+    paddingVertical: 6,
+  },
 }));

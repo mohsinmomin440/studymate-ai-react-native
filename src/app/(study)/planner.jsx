@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { deletePlan, getPlan, savePlan, setBlockDone } from '@/api/planner';
 import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
 import CheckRow from '@/components/ui/CheckRow';
 import DeleteButton from '@/components/ui/DeleteButton';
 import ErrorText from '@/components/ui/ErrorText';
@@ -65,7 +66,7 @@ function Draft({ draft, replaces, onAgain, onSaved }) {
         Check the plan, then save it.{replaces ? ' It replaces your old plan.' : ''}
       </Text>
       {groupByDay(blocks).map((day) => (
-        <View key={day.label}>
+        <Card key={day.label}>
           <Text style={text.button} accessibilityRole="header">
             {day.label}
           </Text>
@@ -74,7 +75,7 @@ function Draft({ draft, replaces, onAgain, onSaved }) {
               {block.timeRange}  ·  {block.title}
             </Text>
           ))}
-        </View>
+        </Card>
       ))}
       <ErrorText error={save.error} />
       <Button title="Save plan" onPress={() => save.mutate()} loading={save.isPending} />
@@ -91,14 +92,14 @@ function SavedPlan({ plan, onNew }) {
     <>
       <Text style={text.heading}>{plan.title}</Text>
       {groupByDay(plan.study_plan_items).map((day) => (
-        <View key={day.label}>
+        <Card key={day.label}>
           <Text style={text.button} accessibilityRole="header">
             {day.label}
           </Text>
           {day.blocks.map((block) => (
             <BlockRow key={block.id} block={block} />
           ))}
-        </View>
+        </Card>
       ))}
       <Button title="Make a new plan" onPress={onNew} />
       <ErrorText error={remove.error} />

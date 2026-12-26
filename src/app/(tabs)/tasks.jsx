@@ -1,8 +1,8 @@
 import ListChecks from 'lucide-react-native/icons/list-checks';
 import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
-import { View } from 'react-native';
 import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
 import Chips from '@/components/ui/Chips';
 import EmptyState from '@/components/ui/EmptyState';
 import QueryState from '@/components/ui/QueryState';
@@ -43,11 +43,11 @@ export default function Tasks() {
         {list.length === 0 ? (
           <EmptyState icon={ListChecks} title={emptyTitle} message={emptyMessage} />
         ) : (
-          <View>
+          <Card>
             {list.map((task) => (
               <TaskRow key={task.id} task={task} onEdit={() => setSheet({ task })} />
             ))}
-          </View>
+          </Card>
         )}
         <Button title="Add task" icon={Plus} onPress={() => setSheet({})} />
       </QueryState>

@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Pause from 'lucide-react-native/icons/pause';
@@ -9,17 +10,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Button from '@/components/ui/Button';
 import Train from '@/components/metro/Train';
 import BoardButton from '@/components/ui/BoardButton';
+import ProgressBar from '@/components/ui/ProgressBar';
 import Sheet from '@/components/ui/Sheet';
 import SubjectChips from '@/components/subjects/SubjectChips';
 import { friendlyError } from '@/lib/errors';
 import { useFocusTimer } from '@/context/focus';
 import { useSubjects } from '@/lib/queries';
-import { clockText } from '@/lib/study/timer';
+import { clockText, PHASE_MINUTES } from '@/lib/study/timer';
 import { makeStyles, useTheme } from '@/context/settings';
 import { radius, space } from '@/lib/theme';
 
 export default function Focus() {
-  const { text } = useTheme();
+  const { colors, text } = useTheme();
   const styles = useStyles();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -33,8 +35,10 @@ export default function Focus() {
   const started = !!timer.startedAt;
   const subject = subjects.data?.find((item) => item.id === timer.subjectId);
   // The train gets the height that the title, words and buttons leave free.
-  const freeHeight = height - insets.top - insets.bottom - 330;
+  const freeHeight = height - insets.top - insets.bottom - 370;
   const trainWidth = Math.max(180, Math.min(width, freeHeight * 0.7, 420));
+
+  const passed = 1 - left / (PHASE_MINUTES[timer.phase] * 60000);
 
   let title = isBreak ? 'Break' : 'Focus';
   if (started && !running) title = 'Paused';
@@ -48,7 +52,7 @@ export default function Focus() {
   }
 
   return (
-    <View style={styles.screen}>
+    <LinearGradient colors={colors.boardGradient} style={styles.screen}>
       <ScrollView
         contentContainerStyle={[
           styles.content,
@@ -72,6 +76,11 @@ export default function Focus() {
               {isBreak ? 'The train waits here for 5 minutes' : 'Next stop: 5 minute break'}
             </Text>
           </View>
+          {started && (
+            <View style={styles.progress}>
+              <ProgressBar value={passed} />
+            </View>
+          )}
           {hasUnsaved && save.error && (
             <View style={styles.error}>
               <Text style={[text.body, styles.message]} accessibilityLiveRegion="polite">
@@ -87,7 +96,7 @@ export default function Focus() {
             {running ? (
               <Button title="Pause" type="white" icon={Pause} onPress={pause} />
             ) : (
-              <Button title={startTitle} type="white" icon={Play} onPress={start} />
+              <Button title={startTitle} icon={Play} onPress={start} />
             )}
           </View>
           {started && (
@@ -95,7 +104,7 @@ export default function Focus() {
               icon={Square}
               label={isBreak ? 'Stop break' : 'Stop and save'}
               onPress={stop}
-              size={54}
+              size={56}
             />
           )}
         </View>
@@ -116,19 +125,20 @@ export default function Focus() {
           />
         </Sheet>
       )}
-    </View>
+    </LinearGradient>
   );
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  screen: { flex: 1, backgroundColor: colors.board },
+  screen: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: space.side, gap: space.md },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   title: { flex: 1, color: colors.white },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg },
   nextStop: { color: colors.boardText, textAlign: 'center' },
   message: { color: colors.white, textAlign: 'center' },
-  error: { gap: space.md, padding: space.lg, borderRadius: radius.card, backgroundColor: colors.boardSoft },
+  progress: { alignSelf: 'stretch' },
+  error: { gap: space.md, padding: space.lg, borderRadius: radius.card, backgroundColor: colors.onBoard },
   buttons: { flexDirection: 'row', gap: space.md },
   main: { flex: 1 },
 }));

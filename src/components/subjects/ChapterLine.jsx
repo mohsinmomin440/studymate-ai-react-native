@@ -5,8 +5,10 @@ import Pencil from 'lucide-react-native/icons/pencil';
 import { Pressable, Text, View } from 'react-native';
 import { updateChapter } from '@/api/subjects';
 import ErrorText from '@/components/ui/ErrorText';
+import Button from '@/components/ui/Button';
 import { useFocusTimer } from '@/context/focus';
 import { makeStyles, useTheme } from '@/context/settings';
+import { success } from '@/lib/haptics';
 import { useSave } from '@/lib/queries';
 import { dateText } from '@/lib/study/dates';
 import { isLightColor, nextStop } from '@/lib/study/metro';
@@ -87,7 +89,10 @@ function Station({ chapter, subjectId, color, isFirst, isNext, reached, passed, 
     <>
       <View style={styles.row}>
         <Pressable
-          onPress={() => toggle.mutate()}
+          onPress={() => {
+            if (!done) success();
+            toggle.mutate();
+          }}
           disabled={toggle.isPending}
           style={[styles.main, isNext && styles.next]}
           accessibilityRole="checkbox"
@@ -116,9 +121,7 @@ function Station({ chapter, subjectId, color, isFirst, isNext, reached, passed, 
           </Text>
         </Pressable>
         {isNext && (
-          <Pressable onPress={study} style={styles.start} accessibilityRole="button" accessibilityLabel="Start focus">
-            <Text style={styles.startText}>Start</Text>
-          </Pressable>
+          <Button title="Start" small onPress={study} />
         )}
         <Pressable
           onPress={onEdit}
@@ -134,7 +137,7 @@ function Station({ chapter, subjectId, color, isFirst, isNext, reached, passed, 
   );
 }
 
-const useStyles = makeStyles(({ colors, text }) => ({
+const useStyles = makeStyles(({ colors }) => ({
   row: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: space.md },
   main: { flex: 1, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: space.md },
   next: { minHeight: 64 },
@@ -155,9 +158,9 @@ const useStyles = makeStyles(({ colors, text }) => ({
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
-    // A thin ring in the color of the screen, so the station stands out on its line.
+    // A thin ring in the color of the card, so the station stands out on its line.
     outlineWidth: 2,
-    outlineColor: colors.sheet,
+    outlineColor: colors.card,
     outlineStyle: 'solid',
   },
   nextStation: { width: 40, height: 40, borderWidth: 6, borderColor: colors.onWhite },
@@ -165,19 +168,11 @@ const useStyles = makeStyles(({ colors, text }) => ({
   exam: {
     width: 36,
     height: 36,
-    borderRadius: radius.button,
+    borderRadius: 10,
     backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
-  start: {
-    minHeight: 44,
-    justifyContent: 'center',
-    borderRadius: radius.button,
-    backgroundColor: colors.signal,
-    paddingHorizontal: space.lg,
-  },
-  startText: { ...text.button, fontSize: 16, color: colors.onSignal },
   edit: { width: 40, height: 48, alignItems: 'center', justifyContent: 'center' },
 }));

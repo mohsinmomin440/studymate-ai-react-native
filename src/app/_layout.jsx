@@ -3,11 +3,12 @@ import { Overpass_600SemiBold } from '@expo-google-fonts/overpass/600SemiBold';
 import { Overpass_800ExtraBold } from '@expo-google-fonts/overpass/800ExtraBold';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack, usePathname } from 'expo-router';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import LockScreen from '@/components/account/LockScreen';
+import StartScreen from '@/components/metro/StartScreen';
 import Reminders from '@/components/reminders/Reminders';
 import { FocusProvider } from '@/context/focus';
 import { SessionProvider, useSession } from '@/context/session';
@@ -33,7 +34,7 @@ export default function RootLayout() {
 }
 
 function Screens() {
-  const { dark, colors } = useTheme();
+  const { colors } = useTheme();
   const [fontsLoaded, fontError] = useFonts({
     Overpass_400Regular,
     Overpass_600SemiBold,
@@ -41,9 +42,7 @@ function Screens() {
   });
   const { session, loading, resetting } = useSession();
   const { loaded } = useSettings();
-  const path = usePathname();
-  // Home and Login are white on top. All other screens have a black board there.
-  const darkIcons = !dark && ['/', '/home', '/login'].includes(path);
+  const [starting, setStarting] = useState(true); // the start animation is still on
   const ready = (fontsLoaded || fontError) && !loading && loaded;
 
   useEffect(() => {
@@ -54,9 +53,10 @@ function Screens() {
 
   return (
     <>
-      <StatusBar style={darkIcons ? 'dark' : 'light'} />
+      {/* Every screen is dark on top, so the clock and battery are white. */}
+      <StatusBar style="light" />
       <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.sheet } }}
+        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}
       >
         <Stack.Screen name="index" options={{ animation: 'none' }} />
 
@@ -87,6 +87,7 @@ function Screens() {
       </Stack>
       {session && <Reminders />}
       <LockScreen />
+      {starting && <StartScreen onDone={() => setStarting(false)} />}
     </>
   );
 }

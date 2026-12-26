@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import ChartColumn from 'lucide-react-native/icons/chart-column';
 import Flame from 'lucide-react-native/icons/flame';
 import Timer from 'lucide-react-native/icons/timer';
 import { Text, View } from 'react-native';
 import { getProfile } from '@/api/profile';
-import { getSessions } from '@/api/sessions';
+import Heatmap from '@/components/stats/Heatmap';
 import BarChart from '@/components/ui/BarChart';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -13,16 +14,16 @@ import EmptyState from '@/components/ui/EmptyState';
 import ProgressBar from '@/components/ui/ProgressBar';
 import QueryState from '@/components/ui/QueryState';
 import Screen from '@/components/ui/Screen';
-import { useSubjects } from '@/lib/queries';
+import { useSessions, useSubjects } from '@/lib/queries';
 import { minutesText } from '@/lib/study/dates';
 import { lastSevenDays, studyStreak, subjectTimes } from '@/lib/study/stats';
 import { toHex } from '@/lib/subjectLook';
 import { makeStyles, useTheme } from '@/context/settings';
-import { space } from '@/lib/theme';
+import { radius, space } from '@/lib/theme';
 
 export default function Stats() {
   const router = useRouter();
-  const sessions = useQuery({ queryKey: ['sessions'], queryFn: getSessions });
+  const sessions = useSessions();
   const subjects = useSubjects();
   const profile = useQuery({ queryKey: ['profile'], queryFn: getProfile });
 
@@ -67,7 +68,7 @@ function Numbers({ sessions, subjects, goal }) {
 
   return (
     <>
-      <Card color={colors.board} style={styles.streak}>
+      <LinearGradient colors={colors.boardGradient} style={styles.streak}>
         <Flame size={36} color={colors.led} />
         <View style={styles.flex}>
           <Text style={[text.title, styles.streakDays]}>
@@ -77,26 +78,33 @@ function Numbers({ sessions, subjects, goal }) {
             {today > 0 ? 'You studied today.' : 'Study today to grow your streak.'}
           </Text>
         </View>
-      </Card>
+      </LinearGradient>
 
       {goal && (
-        <View style={styles.group}>
+        <Card style={styles.group}>
           <Text style={text.bodyMedium}>
             Today: {minutesText(today)} of {minutesText(goal)}
           </Text>
           <ProgressBar value={Math.min(1, today / goal)} />
-        </View>
+        </Card>
       )}
 
-      <View style={styles.group}>
+      <Card style={styles.group}>
+        <Text style={text.heading} accessibilityRole="header">
+          Last 12 weeks
+        </Text>
+        <Heatmap sessions={sessions} />
+      </Card>
+
+      <Card style={styles.group}>
         <Text style={text.heading} accessibilityRole="header">
           Last 7 days
         </Text>
         <Text style={text.small}>{minutesText(week)} in total</Text>
         <BarChart days={days} />
-      </View>
+      </Card>
 
-      <View style={styles.group}>
+      <Card style={styles.group}>
         <Text style={text.heading} accessibilityRole="header">
           Subjects, last 7 days
         </Text>
@@ -113,7 +121,7 @@ function Numbers({ sessions, subjects, goal }) {
             />
           </View>
         ))}
-      </View>
+      </Card>
     </>
   );
 }
@@ -122,7 +130,13 @@ const useStyles = makeStyles(({ colors }) => ({
   flex: { flex: 1 },
   streakDays: { color: colors.led },
   streakNote: { color: colors.boardText },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  streak: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.lg,
+    padding: space.side,
+    borderRadius: radius.card,
+  },
   group: { gap: space.sm },
   subject: { gap: space.xs, paddingVertical: space.xs },
   row: { flexDirection: 'row', gap: space.md },

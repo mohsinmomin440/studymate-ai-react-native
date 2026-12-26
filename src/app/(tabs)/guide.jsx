@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { LinearGradient } from 'expo-linear-gradient';
 import ArrowUp from 'lucide-react-native/icons/arrow-up';
 import History from 'lucide-react-native/icons/history';
 import Plus from 'lucide-react-native/icons/plus';
@@ -7,7 +8,7 @@ import {
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
-  Text,
+  StyleSheet,
   TextInput,
   View,
 } from 'react-native';
@@ -16,10 +17,10 @@ import { askGuide } from '@/api/ai';
 import { getMessages } from '@/api/chats';
 import ChatMessages from '@/components/guide/ChatMessages';
 import ChatsSheet from '@/components/guide/ChatsSheet';
-import BoardButton from '@/components/ui/BoardButton';
+import Header from '@/components/ui/Header';
 import { makeStyles, useTheme } from '@/context/settings';
 import { useKeyboardOpen } from '@/lib/useKeyboardOpen';
-import { radius, space, tabBarSpace } from '@/lib/theme';
+import { radius, shadow, space, tabBarSpace } from '@/lib/theme';
 
 export default function Guide() {
   const { colors, text } = useTheme();
@@ -79,20 +80,14 @@ export default function Guide() {
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-      <View style={[styles.top, { paddingTop: insets.top + space.md }]}>
-        <Text style={[text.title, styles.title]} accessibilityRole="header">
-          Your guide
-        </Text>
-        <BoardButton
-          icon={History}
-          label="Old chats"
-          onPress={() => setShowingChats(true)}
-          disabled={ask.isPending}
-        />
-        <BoardButton icon={Plus} label="New chat" onPress={() => openChat(null)} disabled={ask.isPending} />
-      </View>
-
-      <View style={styles.stripe} />
+      <Header
+        title="Your guide"
+        note="Ask any study doubt"
+        actions={[
+          { icon: History, label: 'Old chats', onPress: () => setShowingChats(true), disabled: ask.isPending },
+          { icon: Plus, label: 'New chat', onPress: () => openChat(null), disabled: ask.isPending },
+        ]}
+      />
       <View style={styles.flex}>
         <ScrollView
           ref={scroll}
@@ -122,7 +117,16 @@ export default function Guide() {
             accessibilityLabel="Send"
             aria-disabled={!canSend}
           >
-            <ArrowUp size={22} color={colors.onSignal} />
+            <LinearGradient
+              colors={colors.signalGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            {/* The View keeps the icon above the gradient in a browser. */}
+            <View>
+              <ArrowUp size={22} color={colors.onSignal} />
+            </View>
           </Pressable>
         </View>
       </View>
@@ -135,16 +139,7 @@ export default function Guide() {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  screen: { flex: 1, backgroundColor: colors.sheet },
-  top: {
-    flexDirection: 'row',
-    gap: space.sm,
-    paddingHorizontal: space.side,
-    paddingBottom: space.lg,
-    backgroundColor: colors.board,
-  },
-  title: { flex: 1, color: colors.white, lineHeight: 48 },
-  stripe: { height: 6, backgroundColor: colors.signal },
+  screen: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
   messages: { flexGrow: 1, padding: space.side, gap: space.lg },
   inputRow: {
@@ -152,7 +147,8 @@ const useStyles = makeStyles(({ colors }) => ({
     alignItems: 'flex-end',
     marginHorizontal: space.side,
     borderRadius: radius.button + 6,
-    backgroundColor: colors.soft,
+    backgroundColor: colors.card,
+    boxShadow: shadow,
     padding: 6,
   },
   input: { flex: 1, maxHeight: 120, minHeight: 48, paddingHorizontal: space.lg, paddingVertical: 12 },
@@ -160,7 +156,7 @@ const useStyles = makeStyles(({ colors }) => ({
     width: 48,
     height: 48,
     borderRadius: radius.button,
-    backgroundColor: colors.signal,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },

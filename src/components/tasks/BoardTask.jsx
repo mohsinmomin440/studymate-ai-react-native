@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { setTaskDone } from '@/api/tasks';
 import ErrorText from '@/components/ui/ErrorText';
 import { makeStyles, useTheme } from '@/context/settings';
+import { success } from '@/lib/haptics';
 import { useSave } from '@/lib/queries';
 import { boardTime, isLate } from '@/lib/study/tasks';
 import { radius, space } from '@/lib/theme';
@@ -19,7 +20,10 @@ export default function BoardTask({ task, color }) {
   return (
     <View style={styles.box}>
       <Pressable
-        onPress={() => toggle.mutate()}
+        onPress={() => {
+          if (!done) success();
+          toggle.mutate();
+        }}
         disabled={toggle.isPending}
         style={styles.row}
         accessibilityRole="checkbox"
@@ -47,7 +51,7 @@ export default function BoardTask({ task, color }) {
 }
 
 const useStyles = makeStyles(({ colors }) => ({
-  box: { borderTopWidth: 1, borderColor: colors.boardSoft },
+  box: { borderTopWidth: 1, borderColor: colors.onBoard },
   row: {
     minHeight: 60,
     flexDirection: 'row',

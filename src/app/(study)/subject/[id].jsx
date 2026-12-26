@@ -3,13 +3,16 @@ import ListPlus from 'lucide-react-native/icons/list-plus';
 import Pencil from 'lucide-react-native/icons/pencil';
 import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { addChapter, deleteChapter, updateChapter } from '@/api/subjects';
 import DecksList from '@/components/flashcards/DecksList';
 import NotesList from '@/components/notes/NotesList';
+import Gauge from '@/components/readiness/Gauge';
+import ReadinessSheet from '@/components/readiness/ReadinessSheet';
 import ChapterLine from '@/components/subjects/ChapterLine';
 import SubjectSheet from '@/components/subjects/SubjectSheet';
 import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
 import Chips from '@/components/ui/Chips';
 import DeleteButton from '@/components/ui/DeleteButton';
 import EmptyState from '@/components/ui/EmptyState';
@@ -19,9 +22,11 @@ import QueryState from '@/components/ui/QueryState';
 import Screen from '@/components/ui/Screen';
 import Sheet from '@/components/ui/Sheet';
 import { useTheme } from '@/context/settings';
-import { useDecks, useExams, useNotes, useSave, useSubjects } from '@/lib/queries';
+import { useDecks, useExams, useNotes, useSave, useSessions, useSubjects } from '@/lib/queries';
 import { nextExam } from '@/lib/study/exams';
+import { nextSteps, readiness } from '@/lib/study/readiness';
 import { toHex } from '@/lib/subjectLook';
+import { space } from '@/lib/theme';
 
 export default function Subject() {
   const { text } = useTheme();
@@ -31,9 +36,11 @@ export default function Subject() {
   const exams = useExams();
   const notes = useNotes();
   const decks = useDecks();
+  const sessions = useSessions();
   const subject = subjects.data?.find((item) => item.id === id);
 
   const [tab, setTab] = useState('chapters');
+  const [explaining, setExplaining] = useState(false);
   const [editing, setEditing] = useState(false);
   // null: closed, {}: new chapter, { id, title }: edit this chapter
   const [chapter, setChapter] = useState(null);
@@ -57,6 +64,9 @@ export default function Subject() {
   const done = chapters.filter((item) => item.is_completed).length;
   const exam = nextExam((exams.data ?? []).filter((item) => item.subject_id === id));
 
+  // The score needs all the data. Without it a wrong low number would be shown.
+  const ready = decks.data && sessions.data && readiness(subject, decks.data, sessions.data);
+
   // "Notes 4", or only "Notes" while loading
   const withCount = (title, list) =>
     list ? `${title} ${list.filter((item) => item.subject_id === id).length}` : title;
@@ -70,6 +80,16 @@ export default function Subject() {
       scroll
       action={{ icon: Pencil, label: 'Edit subject', onPress: () => setEditing(true) }}
     >
+      {ready && (
+        <Card onPress={() => setExplaining(true)} label="See your readiness score" style={styles.ready}>
+          <Gauge score={ready.score} size={72} />
+          <View style={styles.words}>
+            <Text style={text.button}>Ready for the exam</Text>
+            <Text style={text.small}>See how to raise this score</Text>
+          </View>
+        </Card>
+      )}
+
       <Chips
         value={tab}
         onChange={setTab}
@@ -91,13 +111,23 @@ export default function Subject() {
       )}
       {tab === 'chapters' && chapters.length > 0 && (
         <>
-          <ChapterLine subject={subject} exam={exam} onEdit={setChapter} />
+          <Card>
+            <ChapterLine subject={subject} exam={exam} onEdit={setChapter} />
+          </Card>
           <Button title="Add chapter" type="dark" icon={Plus} onPress={() => setChapter({})} />
         </>
       )}
       {tab === 'notes' && <NotesList subjectId={subject.id} />}
       {tab === 'cards' && <DecksList subjectId={subject.id} />}
 
+      {explaining && (
+        <ReadinessSheet
+          subject={subject}
+          ready={ready}
+          steps={nextSteps(subject, decks.data, sessions.data)}
+          onClose={() => setExplaining(false)}
+        />
+      )}
       {editing && (
         <SubjectSheet subject={subject} onClose={() => setEditing(false)} onDeleted={leave} />
       )}
@@ -159,3 +189,8 @@ function ChapterSheet({ chapter, subjectId, nextOrder, onClose }) {
     </Sheet>
   );
 }
+
+const styles = StyleSheet.create({
+  ready: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  words: { flex: 1 },
+});

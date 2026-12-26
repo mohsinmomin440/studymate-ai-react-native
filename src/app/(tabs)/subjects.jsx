@@ -2,25 +2,28 @@ import { useRouter } from 'expo-router';
 import BookOpen from 'lucide-react-native/icons/book-open';
 import Plus from 'lucide-react-native/icons/plus';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import DecksList from '@/components/flashcards/DecksList';
 import EmptyState from '@/components/ui/EmptyState';
+import MetroMap from '@/components/metro/MetroMap';
 import NotesList from '@/components/notes/NotesList';
 import ProgressBar from '@/components/ui/ProgressBar';
 import QueryState from '@/components/ui/QueryState';
 import Screen from '@/components/ui/Screen';
 import SubjectIcon from '@/components/subjects/SubjectIcon';
 import SubjectSheet from '@/components/subjects/SubjectSheet';
-import { useDecks, useNotes, useSubjects } from '@/lib/queries';
-import { chapterProgress } from '@/lib/study/exams';
+import { useDecks, useExams, useNotes, useSubjects } from '@/lib/queries';
+import { chapterProgress, nextExam } from '@/lib/study/exams';
 import { toHex } from '@/lib/subjectLook';
-import { useTheme } from '@/context/settings';
-import { space } from '@/lib/theme';
+import { makeStyles, useTheme } from '@/context/settings';
+import { radius, space } from '@/lib/theme';
 
 export default function Subjects() {
+  const styles = useStyles();
   const router = useRouter();
+  const exams = useExams();
   const subjects = useSubjects();
   const notes = useNotes();
   const decks = useDecks();
@@ -29,6 +32,11 @@ export default function Subjects() {
   // Notes and decks stay when their subject is deleted. Show them here, so they are not lost.
   const looseNotes = notes.data?.some((note) => !note.subject_id);
   const looseDecks = decks.data?.some((deck) => !deck.subject_id);
+
+  // The main line of the map is the subject of the next exam, or the first subject.
+  const examSubject = nextExam(exams.data ?? [])?.subject_id;
+  const main = subjects.data?.find((item) => item.id === examSubject) ?? subjects.data?.[0];
+  const others = (subjects.data ?? []).filter((item) => item !== main);
 
   const openSubject = (id) => router.push(`/subject/${id}`);
 
@@ -45,6 +53,9 @@ export default function Subjects() {
           />
         ) : (
           <>
+            <View style={styles.map}>
+              <MetroMap main={main} others={others} />
+            </View>
             {subjects.data?.map((subject) => (
               <SubjectCard
                 key={subject.id}
@@ -67,6 +78,7 @@ export default function Subjects() {
 
 function SubjectCard({ subject, onPress }) {
   const { text } = useTheme();
+  const styles = useStyles();
   const { chapters } = subject;
   const done = chapters.filter((chapter) => chapter.is_completed).length;
 
@@ -86,7 +98,8 @@ function SubjectCard({ subject, onPress }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(() => ({
+  map: { borderRadius: radius.card, overflow: 'hidden' },
   card: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   words: { flex: 1, gap: space.xs },
-});
+}));

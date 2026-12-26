@@ -1,6 +1,8 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { makeStyles, useTheme } from '@/context/settings';
 import { radius, space } from '@/lib/theme';
+import Card from '@/components/ui/Card';
 import ErrorText from '@/components/ui/ErrorText';
 import QueryState from '@/components/ui/QueryState';
 
@@ -24,7 +26,7 @@ export default function ChatMessages({ chatId, messages, ask, onSend }) {
     return (
       <>
         <Text style={text.heading}>What do you want to understand?</Text>
-        <Text style={text.body}>Ask any study doubt. AI can make mistakes, so check important facts.</Text>
+        <Text style={text.body}>AI can make mistakes, so check important facts.</Text>
         <Suggestions list={FIRST_QUESTIONS} onSend={onSend} />
         <ErrorText error={ask.error} />
       </>
@@ -37,9 +39,11 @@ export default function ChatMessages({ chatId, messages, ask, onSend }) {
         message.sender === 'user' ? (
           <Question key={message.id}>{message.content}</Question>
         ) : (
-          <Text key={message.id} style={text.body} selectable>
-            {message.content}
-          </Text>
+          <Card key={message.id} style={styles.answer}>
+            <Text style={text.body} selectable>
+              {message.content}
+            </Text>
+          </Card>
         )
       )}
 
@@ -62,14 +66,14 @@ export default function ChatMessages({ chatId, messages, ask, onSend }) {
 }
 
 function Question({ children }) {
-  const { text } = useTheme();
+  const { colors, text } = useTheme();
   const styles = useStyles();
   return (
-    <View style={styles.question}>
+    <LinearGradient colors={colors.boardGradient} style={styles.question}>
       <Text style={[text.body, styles.questionText]} selectable>
         {children}
       </Text>
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -97,12 +101,12 @@ const useStyles = makeStyles(({ colors }) => ({
   question: {
     alignSelf: 'flex-end',
     maxWidth: '85%',
-    backgroundColor: colors.sign,
     borderRadius: radius.card,
     borderBottomRightRadius: 6,
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
   },
+  answer: { borderBottomLeftRadius: 6 },
   questionText: { color: colors.white },
   thinking: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
@@ -111,7 +115,9 @@ const useStyles = makeStyles(({ colors }) => ({
     minHeight: 48,
     justifyContent: 'center',
     borderRadius: radius.card,
-    backgroundColor: colors.soft,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
   },

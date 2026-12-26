@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import Animated, { FlipInEasyY } from 'react-native-reanimated';
 import { reviewCard } from '@/api/decks';
 import { scheduleCard } from '@/lib/study/flashcards';
 import { makeStyles, useTheme } from '@/context/settings';
@@ -46,18 +47,21 @@ export default function CardReview({ cards, onFinish }) {
         <ProgressBar value={index / cards.length} />
       </View>
 
-      <Card
-        onPress={() => setFlipped(!flipped)}
-        color={flipped ? colors.highlight : colors.soft}
-        style={styles.card}
-        label={flipped ? `Answer: ${card.back_text}` : `Question: ${card.front_text}`}
-      >
-        <Text style={[text.small, styles.side]}>{flipped ? 'Answer' : 'Question'}</Text>
-        <Text style={[text.heading, styles.words]}>{flipped ? card.back_text : card.front_text}</Text>
-        <Text style={[text.small, styles.side]}>
-          Tap to see the {flipped ? 'question' : 'answer'}
-        </Text>
-      </Card>
+      {/* A new key starts the turn of the card again. */}
+      <Animated.View key={`${card.id} ${flipped}`} entering={FlipInEasyY.duration(300)}>
+        <Card
+          onPress={() => setFlipped(!flipped)}
+          color={flipped ? colors.highlight : colors.card}
+          style={styles.card}
+          label={flipped ? `Answer: ${card.back_text}` : `Question: ${card.front_text}`}
+        >
+          <Text style={[text.small, styles.side]}>{flipped ? 'Answer' : 'Question'}</Text>
+          <Text style={[text.heading, styles.words]}>{flipped ? card.back_text : card.front_text}</Text>
+          <Text style={[text.small, styles.side]}>
+            Tap to see the {flipped ? 'question' : 'answer'}
+          </Text>
+        </Card>
+      </Animated.View>
 
       <ErrorText error={review.error} />
       {flipped ? (
@@ -89,7 +93,7 @@ function gapText(card, answer) {
 
 const useStyles = makeStyles(({ colors }) => ({
   progress: { gap: space.sm },
-  card: { minHeight: 320, justifyContent: 'space-between', gap: space.lg, padding: space.xl },
+  card: { minHeight: 340, justifyContent: 'space-between', gap: space.lg, padding: space.xl },
   side: { color: colors.ink, textAlign: 'center' },
   words: { textAlign: 'center' },
   answers: { flexDirection: 'row', gap: space.sm },
