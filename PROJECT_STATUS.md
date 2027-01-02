@@ -1,6 +1,6 @@
 # Project Status
 
-**Last update:** 1 January 2027
+**Last update:** 2 January 2027
 **Now:** The code of Steps 1 to 6 is built, waiting for the student to check it on a phone.
 **Next:** Install the APK with version code 4 (Metro Express design, speed and smart features), then finish the phone check (notes, flashcards, planner, focus, stats, logins, fingerprint)
 
@@ -125,3 +125,4 @@ When something is blocked, write what happened, when, and how it was solved.
 | 29 Dec 2026 | Fixed the `@/` import error: `paths` added to `tsconfig.json`. The Android export passes. The app opens in Expo Go on the Android emulator, checked up to the login screen |
 | 29 Dec 2026 | New look at the student's request: three blues (`#8EB2EA`, `#77A1E3`, `#5C8BD7`) on a night background, dark by default, gradient buttons with a moving light, and parts of a screen that appear one after another. New login screen: a book, the AI and four feature cards, with a switch for Log in or Create account and a show password button. App icon and splash are blue too. The database, AI functions and login code did not change. Checked in a browser with a fake backend: light, dark and 320 wide. The login screen was also checked on the Android emulator. It needs a new APK for the icon. Not checked on a real phone yet |
 | 1 Jan 2027 | A daily work plan from 11 January to 1 April 2027 added to `TASKS.md`: phone check, quality, report and release. Labels and issues for the open work added on GitHub. No app code changed |
+| 2 Jan 2027 | README rewritten with a banner, CI added (tests, lint and Android bundle), version code raised to 5 for the first public beta release |
